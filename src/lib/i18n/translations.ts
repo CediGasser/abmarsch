@@ -5,6 +5,8 @@ const translations: Translations = {
     'general.link-privacy': 'Informativa sulla privacy',
     'general.link-contact': 'Contatto',
     'general.thanks': 'Grazie!',
+    'general.share': 'Condividi le date',
+    'general.share-copied': 'Link copiato!',
     'contact.title': 'Contatto',
     'contact.text':
       'Scrivi semplicemente se hai domande o idee. Se vuoi una risposta, fornisci anche il tuo indirizzo email.',
@@ -97,6 +99,8 @@ const translations: Translations = {
     'general.link-privacy': 'Datenschutzerklärung',
     'general.link-contact': 'Kontakt',
     'general.thanks': 'Merci!',
+    'general.share': 'Datä teilä',
+    'general.share-copied': 'Link kopiert!',
     'contact.title': 'Kontakt',
     'contact.text':
       'Schrib eifach a wenn du Froge oder Ideeä hesch. Wennd en Antwort wotsch, denn gib au dini E-Mail Adrässi a.',
@@ -189,6 +193,8 @@ const translations: Translations = {
     'general.link-privacy': 'Déclaration de confidentialité',
     'general.link-contact': 'Contact',
     'general.thanks': 'Merci!',
+    'general.share': 'Partager les dates',
+    'general.share-copied': 'Lien copié !',
     'contact.title': 'Contact',
     'contact.text':
       'Écris simplement si tu as des questions ou des idées. Si tu veux une réponse, donne aussi ton adresse e-mail.',

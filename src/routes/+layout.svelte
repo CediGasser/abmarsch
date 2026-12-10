@@ -2,11 +2,56 @@
   import '#lib/assets/reset.css'
   import '#lib/assets/global.css'
 
+  import { page } from '$app/state'
   import { locales, locale, t } from '#lib/i18n/index.js'
+  import { buildShareUrl, getDates, setDatesContext } from '#lib/stores/dates.svelte.js'
+  import { trackEvent } from '#lib/stores/utils.js'
 
   let { data, children } = $props()
 
   locale.set(data.locale)
+
+  const dates = setDatesContext(getDates())
+
+  let shareUrl = $derived(buildShareUrl(page.url.origin, dates))
+  let copied = $state(false)
+  let copiedTimeout: ReturnType<typeof setTimeout> | undefined
+
+  const copyShareUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+    } catch (error) {
+      console.error('Could not copy share link', error)
+      return
+    }
+    trackEvent('Dates shared', { method: 'clipboard' })
+    copied = true
+    clearTimeout(copiedTimeout)
+    copiedTimeout = setTimeout(() => (copied = false), 2000)
+  }
+
+  const share = async (event: MouseEvent) => {
+    const canShare = 'share' in navigator
+    const canCopy = !!navigator.clipboard?.writeText
+    // Neither available: let the link open itself, it points at the same dates
+    if (!canShare && !canCopy) return
+
+    event.preventDefault()
+
+    if (canShare) {
+      try {
+        await navigator.share({ title: $t('seo.title-home'), url: shareUrl })
+        trackEvent('Dates shared', { method: 'native' })
+        return
+      } catch (error) {
+        // The user closed the share sheet
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        // Otherwise fall back to copying
+      }
+    }
+
+    if (canCopy) await copyShareUrl()
+  }
 </script>
 
 {@render children?.()}
@@ -21,6 +66,29 @@
       <option value={l}>{l}</option>
     {/each}
   </select>
+  <a class="share" href={shareUrl} onclick={share}>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      class="icon icon-tabler icon-tabler-share"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      stroke-width="2"
+      stroke="currentColor"
+      fill="none"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+      <path d="M6 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path>
+      <path d="M18 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path>
+      <path d="M18 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path>
+      <path d="M8.7 10.7l6.6 -3.4"></path>
+      <path d="M8.7 13.3l6.6 3.4"></path>
+    </svg>
+    <span aria-live="polite">{copied ? $t('general.share-copied') : $t('general.share')}</span>
+  </a>
   <ul class="footer-links">
     <li><a href="/contact">{$t('general.link-contact')}</a></li>
     <li><a href="/privacy">{$t('general.link-privacy')}</a></li>
@@ -40,6 +108,7 @@
   footer {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: center;
     align-items: center;
     gap: var(--space-2xl);
@@ -52,5 +121,11 @@
 
   footer .footer-links {
     list-style: none;
+  }
+
+  footer .share {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-s);
   }
 </style>

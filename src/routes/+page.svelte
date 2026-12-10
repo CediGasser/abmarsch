@@ -2,7 +2,14 @@
   import { Tween } from 'svelte/motion'
   import { expoOut } from 'svelte/easing'
 
-  import { getDates } from '#lib/stores/dates.svelte.js'
+  import { page } from '$app/state'
+  import { afterNavigate, goto } from '$app/navigation'
+  import {
+    applyShareParams,
+    getDatesContext,
+    END_PARAM,
+    START_PARAM,
+  } from '#lib/stores/dates.svelte.js'
   import { t } from '#lib/i18n/index.js'
 
   import DateInput from '#lib/components/DateInput.svelte'
@@ -10,7 +17,22 @@
   import Seo from '#lib/components/Seo.svelte'
   import { fade } from 'svelte/transition'
 
-  let dates = getDates()
+  const dates = getDatesContext()
+
+  // Dates from a shared link (?setStartDate=…&setEndDate=…) replace the saved ones.
+  // Applied during init so SSR renders them and DateInput picks them up when it mounts.
+  let stripShareParams = applyShareParams(dates, page.url.searchParams)
+
+  // Then drop the params, so a reload doesn't undo dates the user changes afterwards.
+  // Only once: a shallow goto leaves `page.url` as is, so it can't tell us we're done.
+  afterNavigate(({ to }) => {
+    if (!stripShareParams || !to) return
+    stripShareParams = false
+    const url = new URL(to.url.href)
+    url.searchParams.delete(START_PARAM)
+    url.searchParams.delete(END_PARAM)
+    goto(url, { shallow: true, replace: true })
+  })
 
   // 0 = Sunday, 1 = Monday, ...
   let weekDay = new Date().getDay() - 1 < 0 ? 6 : new Date().getDay() - 1
