@@ -10,6 +10,11 @@ const config: UserConfig = {
       // for more information about preprocessors
       preprocess: vitePreprocess(),
       adapter: adapter(),
+      paths: {
+        // the one address the site goes by: url.origin on every request, and the origin form
+        // posts must come from; www and any other domain redirect here (set up in Dokploy)
+        origin: 'https://abmarsch.ch',
+      },
     }),
   ],
   define: { 'process.env.NODE_ENV': '"production"' },
