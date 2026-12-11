@@ -5,7 +5,12 @@
   import { untrack } from 'svelte'
   import { page } from '$app/state'
   import { locales, locale, t } from '#lib/i18n/index.js'
-  import { buildShareUrl, getDates, setDatesContext } from '#lib/stores/dates.svelte.js'
+  import {
+    buildShareUrl,
+    formatShareDate,
+    getDates,
+    setDatesContext,
+  } from '#lib/stores/dates.svelte.js'
   import { trackEvent } from '#lib/stores/utils.js'
 
   let { data, children } = $props()
@@ -20,6 +25,13 @@
   let copied = $state(false)
   let copiedTimeout: ReturnType<typeof setTimeout> | undefined
 
+  const trackShare = (method: 'clipboard' | 'native') =>
+    trackEvent('Dates shared', {
+      method,
+      startDate: formatShareDate(dates.startDate),
+      endDate: formatShareDate(dates.endDate),
+    })
+
   const copyShareUrl = async () => {
     try {
       await navigator.clipboard.writeText(shareUrl)
@@ -27,7 +39,7 @@
       console.error('Could not copy share link', error)
       return
     }
-    trackEvent('Dates shared', { method: 'clipboard' })
+    trackShare('clipboard')
     copied = true
     clearTimeout(copiedTimeout)
     copiedTimeout = setTimeout(() => (copied = false), 2000)
@@ -44,7 +56,7 @@
     if (canShare) {
       try {
         await navigator.share({ title: $t('seo.title-home'), url: shareUrl })
-        trackEvent('Dates shared', { method: 'native' })
+        trackShare('native')
         return
       } catch (error) {
         // The user closed the share sheet
@@ -60,7 +72,7 @@
 {@render children?.()}
 
 <footer>
-  <div>
+  <div class="credits">
     <p><a href="https://github.com/CediGasser/abmarsch">Code on GitHub</a></p>
     <p>&copy; {new Date().getFullYear()} by Wm Gasser</p>
   </div>
@@ -124,11 +136,46 @@
 
   footer .footer-links {
     list-style: none;
+    padding: 0;
   }
 
   footer .share {
     display: inline-flex;
     align-items: center;
     gap: var(--space-s);
+  }
+
+  /* Below this the four items no longer fit on one row (French is the widest). Instead of letting
+     them wrap unevenly, pair them up: the two text blocks on top, the two controls below. */
+  @media (width < 48rem) {
+    footer {
+      display: grid;
+      grid-template-columns: auto auto;
+      grid-template-areas:
+        'credits links'
+        'share locale';
+      justify-content: space-between;
+      justify-items: start;
+      align-items: center;
+      gap: var(--space-xl) var(--space-l);
+    }
+
+    footer .credits {
+      grid-area: credits;
+      align-self: start;
+    }
+
+    footer .footer-links {
+      grid-area: links;
+      align-self: start;
+    }
+
+    footer .share {
+      grid-area: share;
+    }
+
+    footer select {
+      grid-area: locale;
+    }
   }
 </style>
