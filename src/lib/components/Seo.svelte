@@ -26,7 +26,7 @@
     <meta name="description" content={description} />
   {/if}
   {#if canonical}
-    <link rel="canonial" href={canonical} />
+    <link rel="canonical" href={canonical} />
   {/if}
 
   {#if keywords}
