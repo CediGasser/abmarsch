@@ -1,4 +1,5 @@
 import { tick } from 'svelte'
+import { browser } from '$app/env'
 
 export class LocalStorage<T> {
   #key: string
@@ -46,17 +47,17 @@ export class LocalStorage<T> {
       })
     }
 
-    $effect(() => {
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(this.#key, JSON.stringify(this.#value))
-      }
-    })
-
     return this.#value as T
   }
 
+  // only setting saves, so the initial value is never stored and a later default still applies.
+  // `browser`, not a localStorage check: share links set dates during SSR too, and newer Node
+  // versions have a process-wide localStorage.
   set current(value) {
     this.#value = value
+    if (browser) {
+      localStorage.setItem(this.#key, JSON.stringify(value))
+    }
   }
 }
 

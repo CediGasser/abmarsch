@@ -1,9 +1,10 @@
 <script lang="ts">
   import { t } from '#lib/i18n/index.js'
+  import type { Rank } from '#lib/ranks.js'
 
   interface Props {
     retries: number
-    rank: { name: string; src: string; place: number }
+    rank: Rank
     maxRetries: number
   }
   let { retries, rank, maxRetries }: Props = $props()

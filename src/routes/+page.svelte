@@ -56,18 +56,29 @@
   })
 
   // Progress animation initial settings
-  let duration = $state(2000)
-  let delay = $state(800)
+  const INTRO_DELAY = 800
+  const INTRO_DURATION = 2000
+  let duration = $state(INTRO_DURATION)
+  let delay = $state(INTRO_DELAY)
   let round = $state(0)
 
-  // Constantly update "now" after progress animation is done
-  setTimeout(() => {
-    delay = 0
-    duration = 0
-    setInterval(() => {
-      now = new Date()
-    }, 10)
-  }, duration + delay)
+  // Constantly update "now" after progress animation is done. In an effect, so it never runs
+  // on the server and both timers stop when the page is left.
+  $effect(() => {
+    let interval: ReturnType<typeof setInterval> | undefined
+    const timeout = setTimeout(() => {
+      delay = 0
+      duration = 0
+      interval = setInterval(() => {
+        now = new Date()
+      }, 10)
+    }, INTRO_DURATION + INTRO_DELAY)
+
+    return () => {
+      clearTimeout(timeout)
+      clearInterval(interval)
+    }
+  })
 
   const handleProgressEasterEgg = () => {
     if (round < 5) round = 5
@@ -94,9 +105,9 @@
   </header>
   <div class="kpi-grid">
     <div class="card date-selection">
-      <label for="startDate"><h2>{$t('home.start')}</h2></label>
+      <label class="date-label" for="startDate">{$t('home.start')}</label>
       <DateInput id="startDate" bind:value={dates.startDate} />
-      <label for="endDate"><h2>{$t('home.end')}</h2></label>
+      <label class="date-label" for="endDate">{$t('home.end')}</label>
       <DateInput id="endDate" bind:value={dates.endDate} />
     </div>
     <div class="week">
@@ -188,7 +199,7 @@
         <div class="link-card-left">
           <h2>{$t('home.learn-by-heart')}</h2>
           <div>
-            <h1>{$t('ranks.title')}</h1>
+            <span class="link-card-title">{$t('ranks.title')}</span>
           </div>
         </div>
         <div class="link-card-right">
@@ -234,6 +245,25 @@
     line-height: var(--globalLineHeight);
     font-size: var(--text-s);
     margin-bottom: var(--space-xs);
+  }
+
+  /* looks like the global h1, but the page keeps a single h1 */
+  .link-card-title {
+    display: block;
+    font-size: var(--text-xl);
+    font-weight: bold;
+    line-height: var(--globalLineHeight);
+    margin-bottom: var(--space-l);
+    overflow-wrap: break-word;
+  }
+
+  /* looks like the global h2: these are field labels, not headings */
+  .date-label {
+    font-size: var(--text-l);
+    font-weight: bold;
+    line-height: var(--globalLineHeight);
+    margin-bottom: var(--space-l);
+    overflow-wrap: break-word;
   }
 
   .link-card-right {

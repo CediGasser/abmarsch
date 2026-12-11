@@ -11,7 +11,8 @@
   let input: HTMLInputElement | undefined = $state()
 
   const dateChange = () => {
-    if (!input) return
+    // an emptied or half-typed date is NaN; keep the last valid date until there's a new one
+    if (!input || Number.isNaN(input.valueAsNumber)) return
     value = new Date(input.valueAsNumber)
   }
 

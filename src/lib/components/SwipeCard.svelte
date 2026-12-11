@@ -18,14 +18,21 @@
   let isSwiping = $state(false)
   let pullXThreshold = 60
   let swipeReleaseDirection: '' | 'left' | 'right' | 'middle' = $state('')
+  // set once the card is on its way out: it takes no more input, so it can't count twice
+  let swiped = false
+
+  const swipe = (direction: 'left' | 'right') => {
+    if (swiped) return
+    swiped = true
+    swipeReleaseDirection = direction
+    setTimeout(() => onSwipe?.(direction), ANIMATION_DURATION)
+  }
 
   const release = () => {
     if (pullDeltaX > pullXThreshold) {
-      swipeReleaseDirection = 'right'
-      setTimeout(() => onSwipe?.('right'), ANIMATION_DURATION)
+      swipe('right')
     } else if (pullDeltaX < -pullXThreshold) {
-      swipeReleaseDirection = 'left'
-      setTimeout(() => onSwipe?.('left'), ANIMATION_DURATION)
+      swipe('left')
     } else {
       swipeReleaseDirection = 'middle'
     }
@@ -37,6 +44,7 @@
   }
 
   const onSwipeStart = (e: TouchEvent | MouseEvent) => {
+    if (swiped) return
     isSwiping = true
     startX = 'touches' in e ? e.touches[0].clientX : e.clientX
   }
@@ -47,24 +55,24 @@
     pullDeltaX = x - startX
   }
 
-  const onSwipeEnd = (e: TouchEvent | MouseEvent) => {
+  const onSwipeEnd = () => {
+    // a mouseup without a drag (e.g. on a card already leaving) must not pull it back
+    if (!isSwiping) return
     isSwiping = false
     release()
   }
 
   const handleKeyDown = (e: KeyboardEvent) => {
-    if (!onTop) return
+    // a held key repeats, which would swipe the next card too
+    if (!onTop || swiped || e.repeat) return
     if (e.key === 'Escape') {
       release()
     } else if (e.key === 'ArrowLeft') {
-      console.log('Key pressed:', e.key)
-      swipeReleaseDirection = 'left'
       pullDeltaX = -pullXThreshold
-      setTimeout(() => onSwipe?.('left'), ANIMATION_DURATION)
+      swipe('left')
     } else if (e.key === 'ArrowRight') {
-      swipeReleaseDirection = 'right'
       pullDeltaX = pullXThreshold
-      setTimeout(() => onSwipe?.('right'), ANIMATION_DURATION)
+      swipe('right')
     }
   }
 </script>

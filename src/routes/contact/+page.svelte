@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from '$app/forms'
+  import Seo from '#lib/components/Seo.svelte'
   import Textarea from '#lib/components/Textarea.svelte'
   import { maxMessageLength } from '#lib/contact.js'
   import { t } from '#lib/i18n/index.js'
@@ -9,6 +10,8 @@
 
   let sending = $state(false)
 </script>
+
+<Seo title={$t('seo.title-contact')} canonical="https://abmarsch.ch/contact" />
 
 <main>
   <h1>{$t('contact.title')}</h1>

@@ -1,0 +1,14 @@
+# the image builds from the sources and installs its own dependencies with npm ci
+.git
+.DS_Store
+node_modules
+build
+.svelte-kit
+.playwright-mcp
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# secrets come from the environment at runtime, never from the build context
+.env
+.env.*
+!.env.example

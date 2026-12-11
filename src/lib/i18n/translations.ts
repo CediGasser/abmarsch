@@ -20,6 +20,9 @@ const translations: Translations = {
     'contact.error-send': 'Non è stato possibile inviare il messaggio. Riprova più tardi.',
     'seo.title-home': 'RS Rechner - Quanti giorni ancora?',
     'seo.title-ranks': 'RS Rechner - Impara i gradi',
+    'seo.title-contact': 'RS Rechner - Contatto',
+    'seo.title-privacy': 'RS Rechner - Privacy',
+    'seo.title-thx': 'RS Rechner - Grazie!',
     'seo.description-home':
       'Quanti giorni mancano alla fine della RS? Cosa abbiamo già fatto? Qui trovi le risposte.',
     'seo.description-ranks':
@@ -119,6 +122,9 @@ const translations: Translations = {
     'contact.error-send': 'Dini Nachricht het nid chönne gschickt wärdä. Probiers spöter nomol.',
     'seo.title-home': 'RS Rechner - Wieviele Tage noch?',
     'seo.title-ranks': 'RS Rechner - Grade lernen',
+    'seo.title-contact': 'RS Rechner - Kontakt',
+    'seo.title-privacy': 'RS Rechner - Datenschutz',
+    'seo.title-thx': 'RS Rechner - Merci!',
     'seo.description-home':
       'Wie viele Tage noch bis zum Ende der RS? Was haben wir bereits geschafft? Hier findest du die Antworten.',
     'seo.description-ranks':
@@ -218,6 +224,9 @@ const translations: Translations = {
     'contact.error-send': "Ton message n'a pas pu être envoyé. Réessaie plus tard.",
     'seo.title-home': 'RS Rechner - Combien de jours encore?',
     'seo.title-ranks': 'RS Rechner - Apprendre les grades',
+    'seo.title-contact': 'RS Rechner - Contact',
+    'seo.title-privacy': 'RS Rechner - Protection des données',
+    'seo.title-thx': 'RS Rechner - Merci!',
     'seo.description-home':
       "Combien de jours encore jusqu'à la fin de la RS? Qu'avons-nous déjà accompli? Ici tu trouveras les réponses.",
     'seo.description-ranks':

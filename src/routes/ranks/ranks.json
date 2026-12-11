@@ -13,12 +13,12 @@
   },
   {
     "name": "ranks.gefreiter",
-    "src": "/rank/gefreiter.webp ",
+    "src": "/rank/gefreiter.webp",
     "place": 2
   },
   {
     "name": "ranks.obergefreiter",
-    "src": "/rank/obergefreiter.webp ",
+    "src": "/rank/obergefreiter.webp",
     "place": 3
   },
   {
@@ -43,12 +43,12 @@
   },
   {
     "name": "ranks.fourier",
-    "src": "/rank/fourier.webp ",
+    "src": "/rank/fourier.webp",
     "place": 8
   },
   {
     "name": "ranks.hauptfeldweibel",
-    "src": "/rank/hauptfeldweibel.webp ",
+    "src": "/rank/hauptfeldweibel.webp",
     "place": 9
   },
   {
@@ -58,12 +58,12 @@
   },
   {
     "name": "ranks.stabsadjutant",
-    "src": "/rank/stabsadjutant.webp ",
+    "src": "/rank/stabsadjutant.webp",
     "place": 11
   },
   {
     "name": "ranks.hauptadjutant",
-    "src": "/rank/hauptadjutant.webp ",
+    "src": "/rank/hauptadjutant.webp",
     "place": 12
   },
   {
@@ -83,12 +83,12 @@
   },
   {
     "name": "ranks.hauptmann",
-    "src": "/rank/hauptmann.webp ",
+    "src": "/rank/hauptmann.webp",
     "place": 16
   },
   {
     "name": "ranks.major",
-    "src": "/rank/major.webp ",
+    "src": "/rank/major.webp",
     "place": 17
   },
   {
@@ -108,22 +108,22 @@
   },
   {
     "name": "ranks.brigadier",
-    "src": "/rank/brigadier.webp ",
+    "src": "/rank/brigadier.webp",
     "place": 21
   },
   {
     "name": "ranks.graddivisionaer",
-    "src": "/rank/graddivisionaer.webp ",
+    "src": "/rank/graddivisionaer.webp",
     "place": 22
   },
   {
     "name": "ranks.gradkorpskommandant",
-    "src": "/rank/korpskommandant.webp ",
+    "src": "/rank/korpskommandant.webp",
     "place": 23
   },
   {
     "name": "ranks.general",
-    "src": "/rank/general.webp ",
+    "src": "/rank/general.webp",
     "place": 24
   }
 ]

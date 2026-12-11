@@ -2,6 +2,7 @@
   import '#lib/assets/reset.css'
   import '#lib/assets/global.css'
 
+  import { untrack } from 'svelte'
   import { page } from '$app/state'
   import { locales, locale, t } from '#lib/i18n/index.js'
   import { buildShareUrl, getDates, setDatesContext } from '#lib/stores/dates.svelte.js'
@@ -9,7 +10,9 @@
 
   let { data, children } = $props()
 
-  locale.set(data.locale)
+  // Only the initial value, on purpose: on the server this picks the request's locale before
+  // anything renders (an effect wouldn't run there), afterwards the footer <select> sets the store.
+  locale.set(untrack(() => data.locale))
 
   const dates = setDatesContext(getDates())
 

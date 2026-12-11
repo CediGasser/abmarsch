@@ -13,13 +13,13 @@
     lazyLoad = true,
   }: Props = $props()
 
-  const handleClick = (e: MouseEvent | KeyboardEvent) => {
-    if (e instanceof KeyboardEvent && e.key && e.key !== 'Enter') return
+  // a button clicks on Enter and Space by itself
+  const handleClick = () => {
     flipped = !flipped
   }
 </script>
 
-<button class="rank-card" onclick={handleClick} onkeyup={handleClick} class:flipped>
+<button class="rank-card" onclick={handleClick} class:flipped>
   <img
     loading={lazyLoad || lazyLoad == undefined ? 'lazy' : 'eager'}
     {src}

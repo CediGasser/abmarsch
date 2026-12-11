@@ -1,3 +1,10 @@
+<script lang="ts">
+  import Seo from '#lib/components/Seo.svelte'
+  import { t } from '#lib/i18n/index.js'
+</script>
+
+<Seo title={$t('seo.title-privacy')} canonical="https://abmarsch.ch/privacy" />
+
 <main>
   <section>
     <h1>

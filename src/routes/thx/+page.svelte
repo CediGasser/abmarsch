@@ -1,11 +1,10 @@
 <script lang="ts">
+  import Seo from '#lib/components/Seo.svelte'
   import { t } from '#lib/i18n/index.js'
 </script>
 
-<svelte:head>
-  <!-- only reached by sending the contact form, nothing to find in search -->
-  <meta name="robots" content="noindex" />
-</svelte:head>
+<!-- only reached by sending the contact form, nothing to find in search -->
+<Seo title={$t('seo.title-thx')} noindex />
 
 <main>
   <h1>{$t('general.thanks')}</h1>

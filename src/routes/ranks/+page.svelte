@@ -7,48 +7,55 @@
   import { shuffleArray, trackEvent } from '#lib/stores/utils.js'
   import RetriesMeter from '#lib/components/RetriesMeter.svelte'
   import { tick } from 'svelte'
+  import { SvelteMap } from 'svelte/reactivity'
   import Divider from '#lib/components/Divider.svelte'
+  import type { Rank } from '#lib/ranks.js'
 
-  type Rank = {
-    name: string
-    src: string
-    place: number
-    lazyLoad?: boolean
-  }
+  const rankByPlace = new Map<number, Rank>(allRanks.map((rank) => [rank.place, rank]))
 
-  let appState: 'playing' | 'ended' = $state('playing')
-  let ranks = $state<Rank[]>([])
-  let retries: Map<Rank, number> = $state(new Map())
-  let maxRetries = $derived(Math.max(...retries.values(), 0))
-  let firstTryRightCount = $derived(Array.from(retries.values()).filter((v) => v <= 0).length)
+  const shuffledRanks = (): Rank[] => shuffleArray(structuredClone(allRanks))
 
-  $inspect(ranks)
-
-  // Get the last state from localStorage or create new state
-  const storedGameState = localStorage.getItem('gameState')
-  if (storedGameState) {
+  // Restores the last game from localStorage, or starts a new one. Retries are keyed by place:
+  // the stored objects aren't the ones in `ranks` after a reload. Older saves keyed them by the
+  // whole rank and could hold one rank twice, so take the highest count.
+  const loadGameState = () => {
     try {
-      const gameState: { ranks: Rank[]; retries: [Rank, number][] } = JSON.parse(storedGameState)
-      if (gameState.ranks && Array.isArray(gameState.ranks)) {
-        ranks = gameState.ranks
-        retries = new Map(gameState.retries.map(([rank, count]) => [rank, count]))
-
-        // If the ranks are empty, set state to 'ended'
-        if (ranks.length === 0) {
-          appState = 'ended'
-        }
-      } else {
-        ranks = shuffleArray(structuredClone(allRanks))
-        retries = new Map()
+      const stored = JSON.parse(localStorage.getItem('gameState') ?? 'null')
+      if (!Array.isArray(stored?.ranks)) {
+        return { ranks: shuffledRanks(), retries: new SvelteMap<number, number>() }
       }
+
+      const ranks = (stored.ranks as Pick<Rank, 'place'>[])
+        .map(({ place }) => rankByPlace.get(place))
+        .filter((rank) => rank !== undefined)
+      const retries = new SvelteMap<number, number>()
+      for (const [key, count] of (stored.retries ?? []) as [number | Rank, number][]) {
+        const place = typeof key === 'number' ? key : key.place
+        retries.set(place, Math.max(retries.get(place) ?? 0, count))
+      }
+      return { ranks, retries }
     } catch (error) {
       console.error('Failed to parse stored ranks:', error)
+      return { ranks: shuffledRanks(), retries: new SvelteMap<number, number>() }
     }
-  } else {
-    // Initialize ranks with a shuffled copy of allRanks
-    ranks = shuffleArray(structuredClone(allRanks))
-    retries = new Map()
   }
+
+  const initial = loadGameState()
+  let appState: 'playing' | 'ended' = $state(initial.ranks.length === 0 ? 'ended' : 'playing')
+  let ranks = $state<Rank[]>(initial.ranks)
+  // retries per place; 0 means right on the first try
+  const retries = initial.retries
+  let maxRetries = $derived(Math.max(...retries.values(), 0))
+
+  // the answered ranks for the summary, leaving out places no longer in ranks.json
+  let results = $derived(
+    [...retries].flatMap(([place, count]) => {
+      const rank = rankByPlace.get(place)
+      return rank ? [{ rank, count }] : []
+    }),
+  )
+  let retried = $derived(results.filter((r) => r.count >= 1).sort((a, b) => b.count - a.count))
+  let firstTryRight = $derived(results.filter((r) => r.count <= 0))
 
   const onCardSwipe = (item: Rank, direction: string) => {
     // remove card from stack
@@ -58,14 +65,14 @@
       // Readd card somewhere in the stack
       readdCard(item)
 
-      retries.set(item, (retries.get(item) || 0) + 1)
+      retries.set(item.place, (retries.get(item.place) ?? 0) + 1)
 
       // Analytics tracking
       trackEvent('Rank swiped left', { rank: item.name })
     } else if (direction === 'right') {
       // Correct answer, add 0 in case it was never left swiped
-      if (!retries.has(item)) {
-        retries.set(item, 0)
+      if (!retries.has(item.place)) {
+        retries.set(item.place, 0)
       }
 
       // If there are no more cards left, end the game
@@ -113,8 +120,8 @@
 
   const restartGame = () => {
     appState = 'playing'
-    ranks = shuffleArray(structuredClone(allRanks))
-    retries = new Map()
+    ranks = shuffledRanks()
+    retries.clear()
   }
 </script>
 
@@ -135,25 +142,23 @@
     </SwipeCardsContainer>
   {:else if appState === 'ended'}
     <div class="summary">
-      {#if firstTryRightCount >= allRanks.length}
+      {#if firstTryRight.length >= allRanks.length}
         <h1 class="ef">{$t('ranks.ended.ef')}</h1>
       {:else}
         <h1 class="nef">{$t('ranks.ended.nef')}</h1>
       {/if}
       <p>
         {$t('ranks.ended.text', {
-          count: firstTryRightCount.toString(),
+          count: firstTryRight.length.toString(),
           total: allRanks.length.toString(),
         })}
       </p>
     </div>
-    {#if firstTryRightCount < allRanks.length}
+    {#if firstTryRight.length < allRanks.length}
       <div class="card stats">
         <h2>{$t('ranks.ended.evaluation')}</h2>
         <ol>
-          {#each Array(...retries.entries())
-            .filter((a) => a[1] >= 1)
-            .sort((a, b) => b[1] - a[1]) as [rank, count]}
+          {#each retried as { rank, count } (rank.place)}
             <li>
               <RetriesMeter retries={count} {rank} {maxRetries} />
             </li>
@@ -161,7 +166,7 @@
         </ol>
         <Divider text={$t('ranks.ended.first-try-right')} />
         <ul>
-          {#each Array(...retries.entries()).filter((a) => a[1] <= 0) as [rank, count]}
+          {#each firstTryRight as { rank, count } (rank.place)}
             <li>
               <RetriesMeter retries={count} {rank} {maxRetries} />
             </li>

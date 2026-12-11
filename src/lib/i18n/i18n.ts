@@ -33,6 +33,9 @@ function createLocaleStore() {
         // updating the locale in the cookie
         if (browser) document.cookie = `locale=${value}; path=/`
 
+        // updating the page language (the server sets it in hooks.server.ts)
+        if (browser) document.documentElement.lang = value
+
         // updating the locale in the store
         set(value)
       } else {

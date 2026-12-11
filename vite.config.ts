@@ -17,7 +17,6 @@ const config: UserConfig = {
       },
     }),
   ],
-  define: { 'process.env.NODE_ENV': '"production"' },
 }
 
 export default config

@@ -1,8 +1,8 @@
 import { createContext } from 'svelte'
 import { LocalDateStorage } from './storage.svelte'
 
-const DEFAULT_START_DATE = new Date('2026-06-29')
-const DEFAULT_END_DATE = new Date('2026-10-31')
+const DEFAULT_START_DATE = new Date('2027-02-15')
+const DEFAULT_END_DATE = new Date('2027-06-18')
 
 class Dates {
   #startDate = new LocalDateStorage('startDate', DEFAULT_START_DATE)
