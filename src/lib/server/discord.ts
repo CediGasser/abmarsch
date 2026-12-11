@@ -1,21 +1,25 @@
 import { DISCORD_WEBHOOK_URL, DISCORD_WEBHOOK_LOGS_URL } from '$app/env/private'
+import { dev } from '$app/env'
 
+// https://discord.com/developers/docs/resources/webhook#execute-webhook
 type DiscordWebhookData = {
   username: string
   content?: string
   embeds?: {
     color?: number
     title?: string
+    description?: string
     fields?: {
       name: string
       value: string
+      inline?: boolean
     }[]
   }[]
 }
 
 type WebhookType = 'contact' | 'logs'
 
-const getWebhookUrl = (type: WebhookType): string | undefined => {
+const getWebhookUrl = (type: WebhookType): string => {
   switch (type) {
     case 'contact':
       return DISCORD_WEBHOOK_URL
@@ -24,49 +28,30 @@ const getWebhookUrl = (type: WebhookType): string | undefined => {
   }
 }
 
-const sendToWebhook = async (webhookUrl: string, data: DiscordWebhookData): Promise<void> => {
-  const res = await fetch(webhookUrl, {
-    method: 'post',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  })
-
-  if (!res.ok) {
-    const msg = `Failed to send message to Discord: (${res.status}) ${res.statusText}`
-    throw Error(msg)
-  }
-}
-
 const createWebhookSender = (type: WebhookType) => {
   return async (data: DiscordWebhookData): Promise<void> => {
     const webhookUrl = getWebhookUrl(type)
 
     if (!webhookUrl) {
-      console.log(`Discord ${type} webhook not configured, message would have been sent:`)
-      console.log(data)
+      // in production a missing webhook is a failure, so nobody is told their message was sent
+      if (!dev) throw new Error(`Discord ${type} webhook is not configured`)
+      console.log(`Discord ${type} webhook not configured, would have sent:`)
+      console.dir(data, { depth: null })
       return
     }
 
-    try {
-      await sendToWebhook(webhookUrl, data)
-    } catch (err) {
-      console.error(err)
-      throw err
+    const res = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      // never let a visitor's @everyone or @here ping anyone
+      body: JSON.stringify({ ...data, allowed_mentions: { parse: [] } }),
+    })
+
+    if (!res.ok) {
+      throw new Error(`Failed to send message to Discord: (${res.status}) ${res.statusText}`)
     }
   }
 }
 
 export const sendMessage = createWebhookSender('contact')
 export const sendLogMessage = createWebhookSender('logs')
-
-if (!DISCORD_WEBHOOK_URL) {
-  console.error('DISCORD_WEBHOOK_URL not set, contact messages will not be sent to Discord.')
-}
-
-if (!DISCORD_WEBHOOK_LOGS_URL) {
-  console.warn(
-    'DISCORD_WEBHOOK_LOGS_URL not set, log messages will fall back to DISCORD_WEBHOOK_URL.',
-  )
-}

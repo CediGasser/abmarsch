@@ -1,15 +1,40 @@
 <script lang="ts">
+  import { enhance } from '$app/forms'
   import Textarea from '#lib/components/Textarea.svelte'
+  import { maxMessageLength } from '#lib/contact.js'
   import { t } from '#lib/i18n/index.js'
+  import type { PageProps } from './$types'
+
+  let { form }: PageProps = $props()
+
+  let sending = $state(false)
 </script>
 
 <main>
   <h1>{$t('contact.title')}</h1>
   <p>{$t('contact.text')}</p>
 
-  <form method="POST">
+  <!-- works without JavaScript too; enhance only keeps the page from reloading -->
+  <form
+    method="POST"
+    use:enhance={() => {
+      sending = true
+      return async ({ update }) => {
+        await update()
+        sending = false
+      }
+    }}
+  >
     <label for="message">{$t('contact.message')}:</label>
-    <Textarea placeholder={$t('contact.message-placeholder')} id="message" name="message" required
+    <Textarea
+      placeholder={$t('contact.message-placeholder')}
+      id="message"
+      name="message"
+      required
+      maxlength={maxMessageLength}
+      value={form?.message ?? ''}
+      aria-invalid={form?.invalid === 'message'}
+      aria-describedby={form?.invalid === 'message' ? 'error' : undefined}
     ></Textarea>
     <input
       type="text"
@@ -20,7 +45,17 @@
       autocomplete="off"
     />
 
-    <input type="submit" value={$t('contact.submit')} />
+    {#if form?.error}
+      <p id="error" class="error" role="alert">
+        {$t(form.error, { max: String(maxMessageLength) })}
+      </p>
+    {/if}
+
+    <input
+      type="submit"
+      value={sending ? $t('contact.sending') : $t('contact.submit')}
+      disabled={sending}
+    />
   </form>
 </main>
 
@@ -44,6 +79,14 @@
     font-weight: bold;
   }
 
+  form :global(textarea[aria-invalid='true']) {
+    border-color: var(--c-negative);
+  }
+
+  .error {
+    color: var(--c-negative);
+  }
+
   input[type='submit'] {
     padding: var(--space-s);
     background-color: var(--c-overlay1);
@@ -55,5 +98,10 @@
 
   input[type='submit']:hover {
     background-color: var(--c-buttonBg);
+  }
+
+  input[type='submit']:disabled {
+    opacity: 0.5;
+    cursor: progress;
   }
 </style>

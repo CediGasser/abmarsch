@@ -17,7 +17,8 @@ export const variables = defineEnvVars({
     schema: number(60),
   },
   DISCORD_WEBHOOK_URL: {
-    description: 'Discord webhook for contact messages; empty disables sending',
+    description:
+      'Discord webhook for contact messages; empty only logs them in dev and fails in production',
     schema: (input) => input ?? '',
   },
   DISCORD_WEBHOOK_LOGS_URL: {
